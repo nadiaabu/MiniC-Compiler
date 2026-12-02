@@ -1,0 +1,10 @@
+minic
+lexer.exe
+generated_program
+generated.c
+lex.yy.c
+parser.tab.c
+parser.tab.h
+*.o
+lexer_backup.l
+parser_backup.y

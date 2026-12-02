@@ -1,0 +1,20 @@
+========== MINI C COMPILER ==========
+========== LEXICAL ANALYSIS =========
+
+Line 1    int                  KEYWORD
+Line 1    a                    IDENTIFIER
+Line 1    =                    OPERATOR
+Line 1    10                   INT_CONSTANT
+Line 1    ;                    SEPARATOR
+Line 2    int                  KEYWORD
+Line 2    b                    IDENTIFIER
+Line 2    =                    OPERATOR
+Line 2    ;                    SEPARATOR
+Line 3    int                  KEYWORD
+Line 3    c                    IDENTIFIER
+Line 3    =                    OPERATOR
+Line 3    20                   INT_CONSTANT
+Line 3    ;                    SEPARATOR
+
+========== SUMMARY ==================
+Total lexical errors: 1

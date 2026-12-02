@@ -1,0 +1,26 @@
+========== MINI C COMPILER ==========
+========== LEXICAL ANALYSIS =========
+
+Line 1    int                  KEYWORD
+Line 1    age                  IDENTIFIER
+Line 1    =                    OPERATOR
+Line 1    24                   INT_CONSTANT
+Line 1    ;                    SEPARATOR
+Line 2    float                KEYWORD
+Line 2    price                IDENTIFIER
+Line 2    =                    OPERATOR
+Line 2    25.50                FLOAT_CONSTANT
+Line 2    ;                    SEPARATOR
+Line 3    char                 KEYWORD
+Line 3    grade                IDENTIFIER
+Line 3    =                    OPERATOR
+Line 3    'A'                  CHAR_CONSTANT
+Line 3    ;                    SEPARATOR
+Line 4    int                  KEYWORD
+Line 4    total                IDENTIFIER
+Line 4    =                    OPERATOR
+Line 4    100                  INT_CONSTANT
+Line 4    ;                    SEPARATOR
+
+========== SUMMARY ==================
+Total lexical errors: 0
