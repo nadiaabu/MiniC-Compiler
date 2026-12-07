@@ -1,0 +1,10 @@
+void display(void)
+{
+    return 10;
+}
+
+int main(void)
+{
+    display();
+    return 0;
+}

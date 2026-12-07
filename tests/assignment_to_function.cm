@@ -1,0 +1,9 @@
+int helper(void)
+{
+    return 1;
+}
+int main(void)
+{
+    helper = 3;
+    return 0;
+}

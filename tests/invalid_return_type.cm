@@ -1,0 +1,9 @@
+void display(void)
+{
+    return;
+}
+
+int main(void)
+{
+    return display();
+}

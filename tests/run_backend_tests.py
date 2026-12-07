@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+import os
+import pathlib
+import platform
+import shutil
+import subprocess
+import tempfile
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+BIN = ROOT / "cminorcc"
+
+CASES = {
+    "function_definition.cm": 30,
+    "nested_calls.cm": 5,
+    "unary_operators.cm": 5,
+    "control_flow.cm": 5,
+    "recursive_factorial.cm": 120,
+    "mutual_recursion.cm": 1,
+    "void_function.cm": 0,
+    "short_circuit_and.cm": 0,
+    "short_circuit_or.cm": 0,
+    "for_empty_condition.cm": 0,
+    "nested_shadowing.cm": 7,
+    "while_continue.cm": 5,
+    "six_parameters.cm": 21,
+    "assignment_chain.cm": 10,
+    "if_else.cm": 2,
+    "for_local_scope_valid.cm": 3,
+    "valid_assignment.cm": 10,
+    "valid_break.cm": 0,
+    "valid_continue.cm": 0,
+}
+
+
+def run(args, timeout=10):
+    return subprocess.run(args, cwd=ROOT, stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE, timeout=timeout)
+
+
+def main():
+    if platform.system() != "Linux" or platform.machine() not in ("x86_64", "amd64"):
+        print("BLOCKED: backend acceptance must be run on Linux x86-64.")
+        return 77
+    if not shutil.which("qbe"):
+        print("BLOCKED: QBE executable not found. Install QBE 1.3-compatible qbe, then rerun make backend-test.")
+        return 77
+    if not shutil.which("gcc"):
+        raise RuntimeError("gcc is required to assemble and link generated .s/.o files")
+
+    with tempfile.TemporaryDirectory(prefix="cminor-backend-") as tmp:
+        tmp = pathlib.Path(tmp)
+        for filename, expected in CASES.items():
+            source = ROOT / "tests" / filename
+            asm = tmp / (source.stem + ".s")
+            obj = tmp / (source.stem + ".o")
+            exe = tmp / source.stem
+            compiled = run([str(BIN), "--backend=qbe", str(source), "-o", str(asm)])
+            if compiled.returncode != 0:
+                raise RuntimeError(f"compiler failed for {filename}: {compiled.stderr.decode(errors='replace')}")
+            if not asm.is_file() or asm.stat().st_size == 0:
+                raise RuntimeError(f"assembly missing for {filename}")
+            assembled = run(["gcc", "-c", str(asm), "-o", str(obj)])
+            if assembled.returncode != 0:
+                raise RuntimeError(f"assembler failed for {filename}: {assembled.stderr.decode(errors='replace')}")
+            linked = run(["gcc", str(obj), "-o", str(exe)])
+            if linked.returncode != 0:
+                raise RuntimeError(f"link failed for {filename}: {linked.stderr.decode(errors='replace')}")
+            executed = run([str(exe)])
+            if executed.returncode != expected:
+                raise RuntimeError(f"{filename}: expected process status {expected}, got {executed.returncode}")
+            print(f"PASS {filename}: .ssa -> .s -> .o -> executable (status {expected})")
+    print(f"PASS: {len(CASES)} end-to-end Linux x86-64 backend cases")
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except (RuntimeError, subprocess.TimeoutExpired) as exc:
+        print(f"FAIL: {exc}", file=__import__('sys').stderr)
+        raise SystemExit(1)

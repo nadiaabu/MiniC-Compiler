@@ -1,0 +1,10 @@
+void ping(void)
+{
+    return;
+}
+int main(void)
+{
+    int x;
+    x = ping();
+    return 0;
+}

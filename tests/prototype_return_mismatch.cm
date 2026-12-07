@@ -1,0 +1,9 @@
+int work(int x);
+void work(int x)
+{
+    return;
+}
+int main(void)
+{
+    return 0;
+}

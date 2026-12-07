@@ -1,0 +1,11 @@
+int main(void)
+{
+    int a;
+
+    {
+        int a;
+        a = 10;
+    }
+
+    return 0;
+}

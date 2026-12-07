@@ -1,0 +1,9 @@
+void ping(void)
+{
+    return;
+}
+int main(void)
+{
+    if (ping()) ;
+    return 0;
+}
