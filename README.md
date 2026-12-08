@@ -2,7 +2,13 @@
 
 A student-written compiler for the course-defined C Minor language. The implementation is written in C and contains a handwritten lexer, a Bison grammar/AST builder, semantic checks and symbol/function tables, a separate three-address-code (TAC) student IR, and a QBE IL backend targeting Linux x86-64 / System V AMD64.
 
-> **Acceptance status:** this is a substantial working project, but it is not claimed to be fully SRS-accepted yet. The local environment used to prepare this archive did not have QBE installed, so the final `.ssa -> .s -> .o -> executable` integration could not be executed here. Run `make backend-test` on the required Linux x86-64 machine with QBE installed and retain its output as evidence. Some advanced SRS details remain partial; see `docs/SRS_STATUS.md`.
+**Acceptance Status**
+
+The Linux x86-64 GitHub Actions workflow completed successfully on December 8, 2026 (Run #15). The workflow ran the compiler build, source tests and backend tests, and generated the `linux-x86-64-backend-evidence` artifact.
+
+This confirms successful workflow execution and backend evidence generation. It does not by itself establish full SRS acceptance. Some compulsory requirements remain partial, as documented in `docs/SRS_STATUS.md` and `docs/REQUIREMENT_TRACEABILITY.md`.
+
+The exact QBE version used by the workflow still needs to be recorded and checked against the QBE 1.3 requirement.
 
 ## Requirements
 
