@@ -1,20 +1,56 @@
+
 # QBE Setup for Linux x86-64
 
-The native backend requires the QBE `amd64_sysv` target. The project driver invokes QBE with the documented `-t` target and `-o` output options.
+## Required Environment
 
-1. Use a Linux x86-64 environment. An ARM64 Ubuntu VM does not demonstrate the required target.
-2. Obtain the QBE release required by the course SRS (reference release 1.3; if another QBE release is used, record its version and compatibility evidence).
-3. Build QBE using the upstream build instructions. The upstream project builds with `make` and supports `make install`.
-4. Ensure `qbe` is available on `PATH`:
+The native backend requires QBE 1.3 with the `amd64_sysv` target.
+
+The verified GitHub Actions environment is:
+
+- Operating system: Ubuntu 24.04
+- Architecture: Linux x86-64
+- QBE release: 1.3
+- QBE target: amd64_sysv
+
+An ARM64 Ubuntu environment does not demonstrate the required Linux x86-64 backend.
+
+## Install QBE 1.3
+
+The project workflow downloads the official QBE 1.3 release archive and verifies its SHA-256 checksum before building it.
 
 ```bash
-qbe -h
-Check and record the installed QBE version and its source before running the backend tests. The backend must be compatible with the QBE 1.3 release required by the SRS.
+curl -fsSLO https://c9x.me/compile/release/qbe-1.3.tar.xz
 
-Record the Linux distribution, architecture, QBE version, GCC version and GNU Make version in the verification report.
+echo "d587905d620dc5e1d2bfa7c2cc642b9b837aa89a3188c6e37b53d756cf66e320  qbe-1.3.tar.xz" | sha256sum -c -
+
+tar -xf qbe-1.3.tar.xz
+
+make -C qbe-1.3
+
+sudo install -m 0755 qbe-1.3/qbe /usr/local/bin/qbe
+
+qbe -h
 ```
 
-5. From this project folder, run:
+The checksum verification must report `OK` before building QBE.
+
+## Verify the Environment
+
+Record the environment and tool versions:
+
+```bash
+uname -a
+gcc --version
+make --version
+python3 --version
+qbe -h
+```
+
+The QBE 1.3 release archive and its verified checksum establish the QBE source version.
+
+## Build and Test the Compiler
+
+From the project root directory, run each command separately:
 
 ```bash
 make clean
@@ -23,11 +59,29 @@ make test
 make backend-test
 ```
 
-The backend test must complete without a `SKIP` message. It demonstrates `.ssa -> .s -> .o -> executable` on Linux x86-64.
+The backend test must complete without a `SKIP` message.
 
-Upstream references:
+It verifies the native backend pipeline on Linux x86-64, including generated assembly, object files and executable output.
+
+## Backend Pipeline
+
+The compiler uses the following stages:
+
+1. MiniC source processing
+2. Student-generated intermediate representation (TAC)
+3. QBE IL generation
+4. QBE assembly generation for `amd64_sysv`
+5. Assembly and object generation
+6. Executable linking and execution
+
+## Important Note
+
+GCC or Clang must not compile the original `.cm` source directly.
+
+The system compiler is used only for assembling generated assembly and linking generated object files.
+
+## Upstream References
 
 - QBE project: https://github.com/8l/qbe
+- Official QBE release: https://c9x.me/compile/
 - QBE IL documentation: https://c9x.me/compile/doc/il.html
-
-Do not use GCC or Clang to compile the original `.cm` source. The system compiler is used only to assemble generated `.s` and link generated `.o` files.
