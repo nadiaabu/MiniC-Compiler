@@ -65,6 +65,21 @@ def main():
         asm = tmp / (source.stem + ".s")
         obj = tmp / (source.stem + ".o")
         exe = tmp / source.stem
+                if filename == "function_definition.cm":
+            ssa = tmp / "function_definition.ssa"
+            ir_result = run([
+                str(BIN), "--backend=qbe", "--emit-backend-ir",
+                str(source), "-o", str(ssa)
+            ])
+
+            if ir_result.returncode != 0:
+                raise RuntimeError(
+                    "QBE IL generation failed: "
+                    + ir_result.stderr.decode(errors="replace")
+                )
+
+            if not ssa.is_file() or ssa.stat().st_size == 0:
+                raise RuntimeError("QBE IL evidence missing")
 
         compiled = run([
             str(BIN), "--backend=qbe", str(source), "-o", str(asm)
