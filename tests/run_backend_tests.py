@@ -45,30 +45,41 @@ def main():
         print("BLOCKED: QBE executable not found. Install QBE 1.3-compatible qbe, then rerun make backend-test.")
         return 77
     if not shutil.which("gcc"):
-        raise RuntimeError("gcc is required to assemble and link generated .s/.o files")
 
-    with tempfile.TemporaryDirectory(prefix="cminor-backend-") as tmp:
-        tmp = pathlib.Path(tmp)
-        for filename, expected in CASES.items():
-            source = ROOT / "tests" / filename
-            asm = tmp / (source.stem + ".s")
-            obj = tmp / (source.stem + ".o")
-            exe = tmp / source.stem
-            compiled = run([str(BIN), "--backend=qbe", str(source), "-o", str(asm)])
-            if compiled.returncode != 0:
-                raise RuntimeError(f"compiler failed for {filename}: {compiled.stderr.decode(errors='replace')}")
-            if not asm.is_file() or asm.stat().st_size == 0:
-                raise RuntimeError(f"assembly missing for {filename}")
-            assembled = run(["gcc", "-c", str(asm), "-o", str(obj)])
-            if assembled.returncode != 0:
-                raise RuntimeError(f"assembler failed for {filename}: {assembled.stderr.decode(errors='replace')}")
-            linked = run(["gcc", str(obj), "-o", str(exe)])
-            if linked.returncode != 0:
-                raise RuntimeError(f"link failed for {filename}: {linked.stderr.decode(errors='replace')}")
-            executed = run([str(exe)])
-            if executed.returncode != expected:
-                raise RuntimeError(f"{filename}: expected process status {expected}, got {executed.returncode}")
-            print(f"PASS {filename}: .ssa -> .s -> .o -> executable (status {expected})")
+    tmp = ROOT / "artifacts" / "backend"
+
+    if tmp.exists():
+        shutil.rmtree(tmp)
+
+    tmp.mkdir(parents=True, exist_ok=True)
+
+    for filename, expected in CASES.items():
+        source = ROOT / "tests" / filename
+        asm = tmp / (source.stem + ".s")
+        obj = tmp / (source.stem + ".o")
+        exe = tmp / source.stem
+
+        compiled = run([str(BIN), "--backend=qbe", str(source), "-o", str(asm)])
+        if compiled.returncode != 0:
+            raise RuntimeError(f"compiler failed for {filename}: {compiled.stderr.decode(errors='replace')}")
+
+        if not asm.is_file() or asm.stat().st_size == 0:
+            raise RuntimeError(f"assembly missing for {filename}")
+
+        assembled = run(["gcc", "-c", str(asm), "-o", str(obj)])
+        if assembled.returncode != 0:
+            raise RuntimeError(f"assembler failed for {filename}: {assembled.stderr.decode(errors='replace')}")
+
+        linked = run(["gcc", str(obj), "-o", str(exe)])
+        if linked.returncode != 0:
+            raise RuntimeError(f"link failed for {filename}: {linked.stderr.decode(errors='replace')}")
+
+        executed = run([str(exe)])
+        if executed.returncode != expected:
+            raise RuntimeError(f"{filename}: expected process status {expected}, got {executed.returncode}")
+
+        print(f"PASS {filename}: .s -> .o -> executable (status {expected})")
+
     print(f"PASS: {len(CASES)} end-to-end Linux x86-64 backend cases")
     return 0
 
