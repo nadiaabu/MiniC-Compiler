@@ -1,3 +1,4 @@
+
 # Developer Report
 
 ## Architecture
@@ -10,12 +11,26 @@ The student IR in `src/ir/ir.c` is a readable three-address-code form with uniqu
 
 The driver supports deterministic stage inspection. For normal compilation it writes student-generated QBE IL to a temporary file, launches `qbe -t amd64_sysv` using `fork`/`execvp` (not a shell command), writes assembly to a temporary destination, and atomically renames the assembly file only after QBE succeeds.
 
-## Build and verification
+## Build and Verification
 
-`Makefile` rebuilds the parser from `src/parser.y`, compiles the handwritten scanner and compiler modules, and provides source/unit/malformed-input tests. `tests/run_backend_tests.py` performs the native backend pipeline on Linux x86-64 and checks process exit status.
+The `Makefile` rebuilds the parser from `src/parser.y`, compiles the handwritten scanner and compiler modules, and provides source, unit and malformed-input tests.
 
-## Known limitations
+`tests/run_backend_tests.py` performs the native backend pipeline on Linux x86-64 and checks process exit status.
 
-The compiler is not represented as fully SRS-compliant until all requirements have passing evidence. In particular, source-location information is currently approximate node location rather than full AST source spans; diagnostics are not yet a complete structured diagnostic system; some semantic edge cases and control-flow guarantees need further review; The native Linux x86-64 backend verification has now completed successfully in GitHub Actions. The workflow generated assembly, object files and executables and checked their expected process exit statuses. Backend evidence is retained in the `linux-x86-64-backend-evidence` artifact. The exact QBE version used by the workflow must still be recorded and checked against the SRS requirement.
+The GitHub Actions workflow uses Ubuntu 24.04 on Linux x86-64. It downloads the official QBE 1.3 release archive, verifies its SHA-256 checksum, builds QBE, builds the compiler, runs the compiler tests and runs the Linux backend tests.
 
-Other limitations remain: source-location information is currently approximate rather than full AST source spans; diagnostics are not yet a complete structured diagnostic system; and some semantic edge cases and control-flow guarantees need further review. Therefore, full SRS compliance is not yet claimed.
+The successful workflow generated assembly, object files and executable evidence in the `linux-x86-64-backend-evidence` artifact.
+
+## Known Limitations
+
+The compiler is not claimed to be fully SRS-compliant until every compulsory requirement has been individually verified.
+
+The remaining limitations include:
+
+- Source-location information is approximate rather than complete AST source spans.
+- Diagnostics are not yet a complete structured diagnostic system.
+- Some semantic edge cases and control-flow guarantees need further review.
+- The complete requirement-by-requirement evidence review remains necessary.
+
+The successful Linux x86-64 backend workflow confirms the tested native backend pipeline, but does not establish full SRS acceptance.
+
