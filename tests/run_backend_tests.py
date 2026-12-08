@@ -62,14 +62,17 @@ def main():
 
     for filename, expected in CASES.items():
         source = ROOT / "tests" / filename
-        asm = tmp / (source.stem + ".s")
-        obj = tmp / (source.stem + ".o")
-        exe = tmp / source.stem
-                if filename == "function_definition.cm":
+
+        if filename == "function_definition.cm":
             ssa = tmp / "function_definition.ssa"
+
             ir_result = run([
-                str(BIN), "--backend=qbe", "--emit-backend-ir",
-                str(source), "-o", str(ssa)
+                str(BIN),
+                "--backend=qbe",
+                "--emit-backend-ir",
+                str(source),
+                "-o",
+                str(ssa)
             ])
 
             if ir_result.returncode != 0:
@@ -81,8 +84,36 @@ def main():
             if not ssa.is_file() or ssa.stat().st_size == 0:
                 raise RuntimeError("QBE IL evidence missing")
 
+            ssa_asm = tmp / "function_definition_from_ssa.s"
+
+            translated = run([
+                "qbe",
+                "-t",
+                "amd64_sysv",
+                "-o",
+                str(ssa_asm),
+                str(ssa)
+            ])
+
+            if translated.returncode != 0:
+                raise RuntimeError(
+                    "QBE IL translation failed: "
+                    + translated.stderr.decode(errors="replace")
+                )
+
+            if not ssa_asm.is_file() or ssa_asm.stat().st_size == 0:
+                raise RuntimeError("Assembly from QBE IL missing")
+
+        asm = tmp / (source.stem + ".s")
+        obj = tmp / (source.stem + ".o")
+        exe = tmp / source.stem
+
         compiled = run([
-            str(BIN), "--backend=qbe", str(source), "-o", str(asm)
+            str(BIN),
+            "--backend=qbe",
+            str(source),
+            "-o",
+            str(asm)
         ])
 
         if compiled.returncode != 0:
@@ -94,7 +125,13 @@ def main():
         if not asm.is_file() or asm.stat().st_size == 0:
             raise RuntimeError(f"assembly missing for {filename}")
 
-        assembled = run(["gcc", "-c", str(asm), "-o", str(obj)])
+        assembled = run([
+            "gcc",
+            "-c",
+            str(asm),
+            "-o",
+            str(obj)
+        ])
 
         if assembled.returncode != 0:
             raise RuntimeError(
@@ -102,7 +139,12 @@ def main():
                 f"{assembled.stderr.decode(errors='replace')}"
             )
 
-        linked = run(["gcc", str(obj), "-o", str(exe)])
+        linked = run([
+            "gcc",
+            str(obj),
+            "-o",
+            str(exe)
+        ])
 
         if linked.returncode != 0:
             raise RuntimeError(
