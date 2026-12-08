@@ -25,7 +25,7 @@ jobs:
         run: |
           git clone --depth 1 https://github.com/8l/qbe.git /tmp/qbe
           make -C /tmp/qbe
-          sudo install -m 0755 /tmp/qbe/qbe /usr/local/bin/qbe
+          sudo install -m 0755 /tmp/qbe/obj/qbe /usr/local/bin/qbe
           qbe -h
 
       - name: Build compiler
