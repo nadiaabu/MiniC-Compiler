@@ -9,6 +9,9 @@ The native backend requires the QBE `amd64_sysv` target. The project driver invo
 
 ```bash
 qbe -h
+Check and record the installed QBE version and its source before running the backend tests. The backend must be compatible with the QBE 1.3 release required by the SRS.
+
+Record the Linux distribution, architecture, QBE version, GCC version and GNU Make version in the verification report.
 ```
 
 5. From this project folder, run:
