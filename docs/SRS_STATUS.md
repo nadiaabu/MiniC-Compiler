@@ -6,7 +6,7 @@ This is an honest implementation snapshot, not an acceptance certificate. Mark a
 |---|---|---|
 | CM-SCP-001/002 | Handwritten lexer, Bison grammar/AST, semantic tables, TAC and QBE lowering exist | Partial; full compulsory language and backend tests still needed |
 | CM-SCP-003 | Single `.cm`/`.c` input; preprocessing not run | Implemented at driver level; lexical directive coverage still needs expanded tests |
-| CM-SCP-004/006 | Driver can request QBE-generated x86-64 `.s`; test script assembles/links/runs | Not verified here; run `make backend-test` on Linux x86-64 |
+| CM-SCP-004/006 | Driver can request QBE-generated x86-64 `.s`; test script assembles/links/runs | Verified in GitHub Actions on Linux x86-64; backend test run passed and evidence artifact was generated
 | EXT-002/003 | Student-authored scanner, grammar, semantics, IR and QBE lowering | Implemented in project sources; walkthrough required |
 | CM-LEX-001..007 | Token names, positions, supported keywords/operators, comments and resource limits | Partial; edge-case lexical acceptance matrix still required |
 | CM-SYN-001..005 | Bison grammar and AST nodes for required statements/expressions | Partial; full grammar and recovery tests required; AST has approximate locations, not full spans |
@@ -16,7 +16,7 @@ This is an honest implementation snapshot, not an acceptance certificate. Mark a
 | CM-CLI-001..005 | `cminorcc`, stage flags, `-o`, QBE selection, help/version/capabilities, exit codes | Partial; exact installed backend version and complete diagnostic/option matrix remain |
 | CM-DIA-001..004 | Lexer/parser/semantic/backend errors have category-like prefixes | Partial; full stable categories and related locations remain |
 | CM-NFR-001..005 | Source/token/line/nesting limits; timeout-driven malformed test harness | Partial; Linux x86-64 run, deterministic outputs and full 100-case evidence required |
-| CM-VER-001..006 | 53 source tests, 100 malformed mutations and backend test harness | Partial until Linux backend tests and requirement ledger evidence are recorded |
+| CM-VER-001..006 | 57 source tests, 100 malformed mutations and Linux x86-64 backend tests | Partial; GitHub Actions backend run passed. Requirement traceability ledger evidence and remaining verification records still need completion |
 | CM-DEL-001..005 | Source, Makefile, README, user guide, developer report and traceability snapshot | Partial; record actual tool versions/results and student walkthrough |
 | OPT-IR-001 | No student optimizer claimed | Optional; not required |
 
