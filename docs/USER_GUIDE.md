@@ -68,3 +68,64 @@ make backend-test
 ```
 
 `make test` does not require QBE. `make backend-test` requires Linux x86-64, QBE and GCC; it creates `.s`, `.o`, links executables and compares process exit statuses with expected values.
+## Supported Language Features
+
+The compiler supports:
+- Signed 32-bit integer variables.
+- `int` and `void` function return types.
+- Function prototypes, definitions, direct function calls and recursion.
+- Zero to six integer parameters.
+- Local variable declarations and initialization.
+- Arithmetic, comparison and logical expressions.
+- Assignment statements.
+- `if`, `else`, `while` and `for` statements.
+- `break`, `continue` and `return`.
+- Nested blocks and local variable shadowing.
+
+## Unsupported Language Features
+
+The compiler does not support:
+- Global variables.
+- Arrays and pointers.
+- Strings, `char`, `float` and `double`.
+- Increment and decrement operators (`++`, `--`).
+- Compound assignment operators.
+- Bitwise and shift operators.
+- Ternary expressions and type casts.
+- Preprocessor directives.
+- Comma operator.
+
+## Resource Limits
+
+The implementation targets the following SRS limits:
+- Maximum source file size: 32 KiB.
+- Maximum token count: 4,000.
+- Maximum nesting depth: 16.
+- Maximum functions: 32.
+- Maximum parameters per function: 6.
+- Maximum local declarations per block: 64.
+- Maximum source line length: 2,048 characters.
+
+## Target Environment
+
+The required target environment is Linux x86-64 using the System V AMD64 ABI and ELF object format.
+
+The backend uses QBE to generate GNU-compatible x86-64 assembly. GNU-compatible assembler and linker tools are used to produce object files and executables.
+
+## Exit Status
+
+- Exit status `0` indicates successful completion.
+- A non-zero exit status indicates a compilation, validation, or execution failure.
+
+## Build Commands
+
+Run the following commands separately from the project root:
+
+```bash
+make clean
+make
+make test
+make backend-test
+```
+
+The native backend acceptance test requires Linux x86-64, QBE and GCC.
