@@ -1,10 +1,9 @@
+
 #!/usr/bin/env python3
-import os
 import pathlib
 import platform
 import shutil
 import subprocess
-import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 BIN = ROOT / "cminorcc"
@@ -33,18 +32,26 @@ CASES = {
 
 
 def run(args, timeout=10):
-    return subprocess.run(args, cwd=ROOT, stdout=subprocess.PIPE,
-                          stderr=subprocess.PIPE, timeout=timeout)
+    return subprocess.run(
+        args,
+        cwd=ROOT,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        timeout=timeout
+    )
 
 
 def main():
     if platform.system() != "Linux" or platform.machine() not in ("x86_64", "amd64"):
         print("BLOCKED: backend acceptance must be run on Linux x86-64.")
         return 77
+
     if not shutil.which("qbe"):
-        print("BLOCKED: QBE executable not found. Install QBE 1.3-compatible qbe, then rerun make backend-test.")
+        print("BLOCKED: QBE executable not found.")
         return 77
+
     if not shutil.which("gcc"):
+        raise RuntimeError("gcc is required to assemble and link generated files")
 
     tmp = ROOT / "artifacts" / "backend"
 
@@ -59,26 +66,47 @@ def main():
         obj = tmp / (source.stem + ".o")
         exe = tmp / source.stem
 
-        compiled = run([str(BIN), "--backend=qbe", str(source), "-o", str(asm)])
+        compiled = run([
+            str(BIN), "--backend=qbe", str(source), "-o", str(asm)
+        ])
+
         if compiled.returncode != 0:
-            raise RuntimeError(f"compiler failed for {filename}: {compiled.stderr.decode(errors='replace')}")
+            raise RuntimeError(
+                f"compiler failed for {filename}: "
+                f"{compiled.stderr.decode(errors='replace')}"
+            )
 
         if not asm.is_file() or asm.stat().st_size == 0:
             raise RuntimeError(f"assembly missing for {filename}")
 
         assembled = run(["gcc", "-c", str(asm), "-o", str(obj)])
+
         if assembled.returncode != 0:
-            raise RuntimeError(f"assembler failed for {filename}: {assembled.stderr.decode(errors='replace')}")
+            raise RuntimeError(
+                f"assembler failed for {filename}: "
+                f"{assembled.stderr.decode(errors='replace')}"
+            )
 
         linked = run(["gcc", str(obj), "-o", str(exe)])
+
         if linked.returncode != 0:
-            raise RuntimeError(f"link failed for {filename}: {linked.stderr.decode(errors='replace')}")
+            raise RuntimeError(
+                f"link failed for {filename}: "
+                f"{linked.stderr.decode(errors='replace')}"
+            )
 
         executed = run([str(exe)])
-        if executed.returncode != expected:
-            raise RuntimeError(f"{filename}: expected process status {expected}, got {executed.returncode}")
 
-        print(f"PASS {filename}: .s -> .o -> executable (status {expected})")
+        if executed.returncode != expected:
+            raise RuntimeError(
+                f"{filename}: expected process status {expected}, "
+                f"got {executed.returncode}"
+            )
+
+        print(
+            f"PASS {filename}: .s -> .o -> executable "
+            f"(status {expected})"
+        )
 
     print(f"PASS: {len(CASES)} end-to-end Linux x86-64 backend cases")
     return 0
@@ -88,5 +116,5 @@ if __name__ == "__main__":
     try:
         raise SystemExit(main())
     except (RuntimeError, subprocess.TimeoutExpired) as exc:
-        print(f"FAIL: {exc}", file=__import__('sys').stderr)
+        print(f"FAIL: {exc}", file=__import__("sys").stderr)
         raise SystemExit(1)
