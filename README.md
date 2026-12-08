@@ -4,11 +4,11 @@ A student-written compiler for the course-defined C Minor language. The implemen
 
 **Acceptance Status**
 
-The Linux x86-64 GitHub Actions workflow completed successfully on December 8, 2026 (Run #15). The workflow ran the compiler build, source tests and backend tests, and generated the `linux-x86-64-backend-evidence` artifact.
+GitHub Actions Run #19 completed successfully on December 8, 2026, using Ubuntu 24.04 on Linux x86-64.
 
-This confirms successful workflow execution and backend evidence generation. It does not by itself establish full SRS acceptance. Some compulsory requirements remain partial, as documented in `docs/SRS_STATUS.md` and `docs/REQUIREMENT_TRACEABILITY.md`.
+The workflow verified the official QBE 1.3 release archive using its SHA-256 checksum, built the compiler, ran the source tests and Linux backend tests, and generated the `linux-x86-64-backend-evidence` artifact.
 
-The exact QBE version used by the workflow still needs to be recorded and checked against the QBE 1.3 requirement.
+This confirms successful backend workflow execution. It does not establish full SRS acceptance. Remaining partial requirements are documented in `docs/SRS_STATUS.md` and `docs/REQUIREMENT_TRACEABILITY.md`.
 
 ## Requirements
 
